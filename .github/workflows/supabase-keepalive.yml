@@ -2,8 +2,8 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    # Runs daily every 24 hours at 00:00 UTC to prevent Supabase auto-pause
-    - cron: '0 0 * * *'
+    # Runs daily at 03:23 UTC (off-peak) to prevent Supabase auto-pause
+    - cron: '23 3 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab anytime
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - name: Ping Supabase Leaderboard Table
         run: |
           echo "Sending keep-alive ping to Supabase..."
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+          HTTP_STATUS=$(curl -sS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null -w "%{http_code}" \
             -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1bWFxamR0dHVxemlpZWtqb2NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4MzU0OTQsImV4cCI6MjEwNDQxMTQ5NH0.tZ8yRTpwd9pySZeOR00ouRBQyp8zLJyLZLvRHL32yvM" \
             -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1bWFxamR0dHVxemlpZWtqb2NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4MzU0OTQsImV4cCI6MjEwNDQxMTQ5NH0.tZ8yRTpwd9pySZeOR00ouRBQyp8zLJyLZLvRHL32yvM" \
             "https://vumaqjdttuqziiekjocd.supabase.co/rest/v1/leaderboard?select=id&limit=1")
